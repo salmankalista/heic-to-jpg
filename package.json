@@ -1,0 +1,21 @@
+{
+  "name": "heic-to-jpg-converter",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "author": "Salman Kalista",
+  "description": "Aplikasi web lokal sederhana untuk mengonversi file gambar HEIC/HEIF menjadi file JPG.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --open",
+    "build": "vite build",
+    "preview": "vite preview --open"
+  },
+  "dependencies": {
+    "heic-to": "^1.6.7",
+    "jszip": "^3.10.2"
+  },
+  "devDependencies": {
+    "vite": "^8.4.3"
+  }
+}
