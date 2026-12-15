@@ -1,6 +1,13 @@
 import './style.css';
 import { convertHeicToJpeg, validateHeicFile } from './heicEngine.js';
 import {
+  applyLanguage,
+  detectInitialLang,
+  getCurrentLang,
+  savePreferredLang,
+  t,
+} from './i18n.js';
+import {
   buildJpgFilename,
   downloadImagesAsZip,
   formatBytes,
@@ -10,7 +17,7 @@ import {
 const state = {
   items: [], // Array<{ id, file, originalName, originalSize, status: 'pending'|'done'|'error', selected, blob, url, width, height, size, errorMessage }>
   nextId: 1,
-  maxDimension: 0, // 0 = Asli
+  maxDimension: 0, // 0 = Original
   quality: 92,
   appliedMaxDimension: 0,
   appliedQuality: 92,
@@ -23,6 +30,7 @@ const state = {
 const els = {
   fileInput: document.getElementById('file-input'),
   btnAddTop: document.getElementById('btn-add-top'),
+  langButtons: Array.from(document.querySelectorAll('.lang-btn[data-lang]')),
   alertBanner: document.getElementById('alert-banner'),
   alertText: document.getElementById('alert-text'),
   btnCloseAlert: document.getElementById('btn-close-alert'),
@@ -99,23 +107,33 @@ function updateSummaryStats() {
   const totalInputBytes = state.items.reduce((sum, i) => sum + i.originalSize, 0);
   const totalOutputBytes = readyItems.reduce((sum, i) => sum + i.size, 0);
 
-  els.batchTitle.textContent = `${totalCount} file HEIC`;
+  els.batchTitle.textContent =
+    getCurrentLang() === 'en' && totalCount === 1
+      ? t('batchTitleSingular')
+      : t('batchTitle', { count: totalCount });
 
-  const parts = [`HEIC ${formatBytes(totalInputBytes)}`];
+  const parts = [t('batchStatsInput', { size: formatBytes(totalInputBytes) })];
   if (readyItems.length > 0) {
-    parts.push(`${readyItems.length} JPG siap (${formatBytes(totalOutputBytes)})`);
+    parts.push(
+      t('batchStatsReady', { count: readyItems.length, size: formatBytes(totalOutputBytes) })
+    );
   }
   if (errorCount > 0) {
-    parts.push(`${errorCount} gagal`);
+    parts.push(t('batchStatsError', { count: errorCount }));
   }
   els.batchStats.textContent = parts.join(' • ');
 
   const selectedReady = readyItems.filter((i) => i.selected);
-  els.selectionCount.textContent = `${selectedReady.length} / ${readyItems.length} terpilih`;
+  els.selectionCount.textContent = t('selectionCount', {
+    selected: selectedReady.length,
+    total: readyItems.length,
+  });
 
   els.btnDownloadZip.disabled = state.isConverting || selectedReady.length === 0;
   els.btnDownloadZipLabel.textContent =
-    selectedReady.length > 0 ? `Download ZIP (${selectedReady.length} JPG)` : 'Download ZIP';
+    selectedReady.length > 0
+      ? t('downloadZipCount', { count: selectedReady.length })
+      : t('downloadZipLabel');
 }
 
 function updateRerenderBanner() {
@@ -190,7 +208,7 @@ function renderCard(item) {
 
     const errBox = document.createElement('div');
     errBox.className = 'error-thumb-box';
-    errBox.textContent = item.errorMessage || 'Gagal mengonversi file HEIC ini.';
+    errBox.textContent = item.errorMessage || t('errConvertDefault');
     thumbWrap.appendChild(errBox);
 
     const body = document.createElement('div');
@@ -212,7 +230,7 @@ function renderCard(item) {
     const removeBtn = document.createElement('button');
     removeBtn.type = 'button';
     removeBtn.className = 'btn btn-danger-ghost btn-sm page-download-btn';
-    removeBtn.textContent = 'Hapus dari Daftar';
+    removeBtn.textContent = t('removeFromListBtn');
     removeBtn.addEventListener('click', () => removeItem(item.id));
 
     body.append(metaRow, removeBtn);
@@ -222,18 +240,16 @@ function renderCard(item) {
 
     const thumbWrap = document.createElement('div');
     thumbWrap.className = 'page-thumb-wrap';
-    thumbWrap.title = 'Klik untuk perbesar preview';
 
     const checkLabel = document.createElement('label');
     checkLabel.className = 'page-check-label';
-    checkLabel.title = `Pilih ${item.originalName}`;
     checkLabel.addEventListener('click', (e) => e.stopPropagation());
 
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
     checkbox.className = 'page-checkbox';
     checkbox.checked = item.selected;
-    checkbox.setAttribute('aria-label', `Pilih ${item.originalName}`);
+    checkbox.setAttribute('aria-label', item.originalName);
     checkbox.addEventListener('change', () => {
       item.selected = checkbox.checked;
       card.classList.toggle('is-selected', item.selected);
@@ -247,7 +263,7 @@ function renderCard(item) {
     const zoomBtn = document.createElement('button');
     zoomBtn.type = 'button';
     zoomBtn.className = 'page-icon-btn';
-    zoomBtn.setAttribute('aria-label', `Perbesar ${item.originalName}`);
+    zoomBtn.setAttribute('aria-label', `Preview ${item.originalName}`);
     zoomBtn.innerHTML =
       '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>';
     zoomBtn.addEventListener('click', (e) => {
@@ -258,7 +274,7 @@ function renderCard(item) {
     const removeBtn = document.createElement('button');
     removeBtn.type = 'button';
     removeBtn.className = 'page-icon-btn page-remove-btn';
-    removeBtn.setAttribute('aria-label', `Hapus ${item.originalName}`);
+    removeBtn.setAttribute('aria-label', `Remove ${item.originalName}`);
     removeBtn.innerHTML =
       '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
     removeBtn.addEventListener('click', (e) => {
@@ -295,12 +311,12 @@ function renderCard(item) {
 
     const dims = document.createElement('p');
     dims.className = 'page-dims mono';
-    dims.textContent = `${item.width} × ${item.height} px • Asal ${formatBytes(item.originalSize)}`;
+    dims.textContent = `${item.width} × ${item.height} px • ${t('cardOriginSize', { size: formatBytes(item.originalSize) })}`;
 
     const dlBtn = document.createElement('button');
     dlBtn.type = 'button';
     dlBtn.className = 'btn btn-secondary btn-sm page-download-btn';
-    dlBtn.textContent = 'Download JPG';
+    dlBtn.textContent = t('downloadJpgBtn');
     dlBtn.addEventListener('click', () => {
       const filename = buildJpgFilename(item.originalName, state.prefix);
       triggerBlobDownload(item.blob, filename);
@@ -314,6 +330,18 @@ function renderCard(item) {
     existing.replaceWith(card);
   } else {
     els.imagesGrid.appendChild(card);
+  }
+}
+
+function rerenderAllCardsUI() {
+  for (const item of state.items) {
+    if (item.status === 'done' || item.status === 'error') {
+      renderCard(item);
+    }
+  }
+  updateSummaryStats();
+  if (state.lightboxId !== null) {
+    renderLightbox();
   }
 }
 
@@ -354,7 +382,11 @@ async function processQueue(targetItems) {
 
       const item = targetItems[i];
       const pct = Math.round((i / total) * 100);
-      els.progressLabel.textContent = `Mengonversi ${i + 1} dari ${total}: ${item.originalName}`;
+      els.progressLabel.textContent = t('progressConverting', {
+        current: i + 1,
+        total,
+        name: item.originalName,
+      });
       els.progressPercent.textContent = `${pct}%`;
       els.progressFill.style.width = `${pct}%`;
 
@@ -380,8 +412,7 @@ async function processQueue(targetItems) {
         item.status = 'error';
         item.blob = null;
         item.size = 0;
-        item.errorMessage =
-          err?.message || 'File HEIC rusak atau menggunakan codec yang belum didukung.';
+        item.errorMessage = err?.message || t('errConvertDefault');
       }
 
       renderCard(item);
@@ -394,7 +425,7 @@ async function processQueue(targetItems) {
     els.progressFill.style.width = '100%';
     els.progressPercent.textContent = '100%';
     els.btnCancelConvert.classList.add('hidden');
-    els.progressLabel.textContent = `Selesai! ${total} file selesai diproses.`;
+    els.progressLabel.textContent = t('progressDone', { total });
     setTimeout(() => {
       if (runId === state.convertRunId && !state.isConverting) {
         els.progressCard.classList.add('hidden');
@@ -430,15 +461,13 @@ async function handleHeicFiles(fileList) {
 
   if (rejectedNames.length > 0) {
     const previewNames = rejectedNames.slice(0, 3).join(', ');
-    const more = rejectedNames.length > 3 ? ` (+${rejectedNames.length - 3} lainnya)` : '';
-    showAlert(
-      `File dilewati karena bukan format HEIC/HEIF valid: ${previewNames}${more}.`
-    );
+    const more =
+      rejectedNames.length > 3 ? t('errSkippedMore', { count: rejectedNames.length - 3 }) : '';
+    showAlert(t('errSkippedPrefix', { names: previewNames, more }));
   }
 
   if (validFiles.length === 0) return;
 
-  // Show workspace
   els.dropzoneSection.classList.add('hidden');
   els.workspace.classList.remove('hidden');
   els.btnAddTop.classList.remove('hidden');
@@ -461,7 +490,6 @@ async function handleHeicFiles(fileList) {
   state.items.push(...newItems);
   updateFilenamePreview();
 
-  // If user changed settings earlier before adding new files, reprocess pending or all
   await processQueue(newItems);
 }
 
@@ -489,10 +517,36 @@ function renderLightbox() {
 
   const item = ready[idx];
   els.lightboxTitle.textContent = buildJpgFilename(item.originalName, state.prefix);
-  els.lightboxMeta.textContent = `${item.width} × ${item.height} px • JPG ${formatBytes(item.size)} (Asal ${formatBytes(item.originalSize)})`;
+  els.lightboxMeta.textContent = t('lightboxMeta', {
+    width: item.width,
+    height: item.height,
+    jpgSize: formatBytes(item.size),
+    origSize: formatBytes(item.originalSize),
+  });
   els.lightboxImg.src = item.url;
   els.btnLightboxPrev.disabled = idx <= 0;
   els.btnLightboxNext.disabled = idx >= ready.length - 1;
+}
+
+function switchLanguage(lang, persist = true) {
+  applyLanguage(lang);
+  if (persist) {
+    savePreferredLang(lang);
+  }
+  updateFilenamePreview();
+  if (state.items.length > 0) {
+    rerenderAllCardsUI();
+  }
+}
+
+// Language switcher listeners
+for (const btn of els.langButtons) {
+  btn.addEventListener('click', () => {
+    const lang = btn.getAttribute('data-lang');
+    if (lang === 'id' || lang === 'en') {
+      switchLanguage(lang, true);
+    }
+  });
 }
 
 // Event Listeners
@@ -525,7 +579,6 @@ els.fileInput.addEventListener('change', (e) => {
 
 els.btnCloseAlert.addEventListener('click', hideAlert);
 
-// Dropzone drag events
 ['dragenter', 'dragover'].forEach((evtName) => {
   els.dropzone.addEventListener(evtName, (e) => {
     e.preventDefault();
@@ -545,7 +598,6 @@ els.dropzone.addEventListener('drop', (e) => {
   if (files && files.length > 0) handleHeicFiles(files);
 });
 
-// Global drag-and-drop when workspace is already active
 let dragDepth = 0;
 window.addEventListener('dragenter', (e) => {
   if (!e.dataTransfer?.types?.includes('Files')) return;
@@ -578,7 +630,6 @@ window.addEventListener('drop', (e) => {
   }
 });
 
-// Controls
 for (const btn of els.sizeButtons) {
   btn.addEventListener('click', () => {
     const maxDim = Number(btn.dataset.maxDim);
@@ -636,11 +687,11 @@ els.btnDownloadZip.addEventListener('click', async () => {
   els.btnDownloadZip.disabled = true;
   try {
     await downloadImagesAsZip(chosen, state.prefix, (pct) => {
-      els.btnDownloadZipLabel.textContent = `Membuat ZIP (${pct}%)...`;
+      els.btnDownloadZipLabel.textContent = t('zipBuilding', { pct });
     });
   } catch (error) {
     console.error(error);
-    showAlert('Gagal membuat file ZIP. Silakan coba unduh foto satu per satu.');
+    showAlert(t('errZipFailed'));
   } finally {
     updateSummaryStats();
   }
@@ -687,4 +738,7 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
+// Initialize language automatically (Indonesia -> ID, outside Indonesia -> EN)
+switchLanguage(detectInitialLang(), false);
+document.documentElement.classList.remove('lang-pending');
 updateFilenamePreview();

@@ -1,4 +1,13 @@
-import { heicTo, isHeic } from 'heic-to';
+import { t } from './i18n.js';
+
+let heicModulePromise = null;
+
+function loadHeicModule() {
+  if (!heicModulePromise) {
+    heicModulePromise = import('heic-to');
+  }
+  return heicModulePromise;
+}
 
 const MAX_CANVAS_SIDE = 16384;
 const MAX_CANVAS_AREA = 16777216 * 4; // ~67 MP safe browser ceiling
@@ -9,7 +18,7 @@ const MAX_CANVAS_AREA = 16777216 * 4; // ~67 MP safe browser ceiling
  */
 export async function validateHeicFile(file) {
   if (!file || file.size === 0) {
-    return { valid: false, reason: 'File kosong (0 byte).' };
+    return { valid: false, reason: t('errEmptyFile') };
   }
 
   const lowerName = file.name.toLowerCase();
@@ -22,6 +31,7 @@ export async function validateHeicFile(file) {
 
   let headerMatched = false;
   try {
+    const { isHeic } = await loadHeicModule();
     headerMatched = await isHeic(file);
   } catch {
     headerMatched = false;
@@ -30,7 +40,7 @@ export async function validateHeicFile(file) {
   if (!headerMatched && !hasHeicExt && !hasHeicMime) {
     return {
       valid: false,
-      reason: 'Bukan file gambar HEIC/HEIF yang valid.',
+      reason: t('errNotHeic'),
     };
   }
 
@@ -89,7 +99,7 @@ function canvasToJpegBlob(canvas, quality01) {
     canvas.toBlob(
       (blob) => {
         if (!blob) {
-          reject(new Error('Browser gagal menghasilkan file JPG dari canvas.'));
+          reject(new Error(t('errCanvasBlob')));
           return;
         }
         resolve(blob);
@@ -107,6 +117,7 @@ function canvasToJpegBlob(canvas, quality01) {
  */
 export async function convertHeicToJpeg(file, { maxDimension = 0, quality = 92 } = {}) {
   const quality01 = Math.min(1, Math.max(0.1, quality / 100));
+  const { heicTo } = await loadHeicModule();
   const bitmap = await heicTo({
     blob: file,
     type: 'bitmap',
@@ -123,7 +134,7 @@ export async function convertHeicToJpeg(file, { maxDimension = 0, quality = 92 }
 
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) {
-      throw new Error('Gagal membuat konteks canvas 2D.');
+      throw new Error(t('errCanvasContext'));
     }
 
     // Fill white background before drawing so any transparent HEIC pixels become clean white in JPG

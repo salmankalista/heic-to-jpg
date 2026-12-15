@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" data-page-lang="id">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -19,6 +19,7 @@
     <!-- Open Graph / Social Sharing -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="id_ID" />
+    <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:title" content="HEIC to JPG Converter — Ubah Foto HEIC ke JPG Gratis &amp; Lokal" />
     <meta
       property="og:description"
@@ -51,7 +52,7 @@
             "applicationCategory": "UtilitiesApplication",
             "operatingSystem": "Any",
             "browserRequirements": "Requires JavaScript and WebAssembly",
-            "inLanguage": "id",
+            "inLanguage": ["id", "en"],
             "isAccessibleForFree": true,
             "offers": {
               "@type": "Offer",
@@ -119,6 +120,27 @@
         ]
       }
     </script>
+
+    <style>html.lang-pending body{opacity:0}</style>
+    <script>
+      (function () {
+        try {
+          var ua = navigator.userAgent || '';
+          if (/bot|crawl|spider|slurp|googlebot|bingbot/i.test(ua)) return;
+          var q = new URLSearchParams(location.search).get('lang');
+          var saved = localStorage.getItem('heic2jpg_lang');
+          var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+          var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+          var isId = /^(Asia\/(Jakarta|Pontianak|Makassar|Jayapura))$/.test(tz) || langs.some(function (l) { return /^(id|in)\b/i.test(String(l).trim()); });
+          var target = (q === 'id' || q === 'en') ? q : (saved === 'id' || saved === 'en') ? saved : (isId ? 'id' : 'en');
+          if (target !== 'id') {
+            document.documentElement.classList.add('lang-pending');
+            setTimeout(function () { document.documentElement.classList.remove('lang-pending'); }, 500);
+          }
+        } catch (e) {}
+      })();
+    </script>
+
     <link
       rel="icon"
       type="image/svg+xml"
@@ -139,22 +161,26 @@
             </div>
             <div>
               <span class="brand-title">HEIC → JPG</span>
-              <p class="brand-subtitle">Konversi foto HEIC/HEIF menjadi JPG secara instan</p>
+              <p class="brand-subtitle" data-i18n="brandSubtitle">Konversi foto HEIC/HEIF menjadi JPG secara instan</p>
             </div>
           </div>
 
           <div class="topbar-actions">
-            <span class="privacy-pill" title="Semua foto diproses di browser Anda, tidak diunggah ke server mana pun.">
+            <span class="privacy-pill" data-i18n-title="privacyTitle" title="Semua foto diproses di browser Anda, tidak diunggah ke server mana pun.">
               <span class="privacy-dot" aria-hidden="true"></span>
-              100% Lokal di Browser
+              <span data-i18n="privacyPill">100% Lokal di Browser</span>
             </span>
+            <div class="lang-switch" role="group" aria-label="Language">
+              <button type="button" class="lang-btn active" data-lang="id" aria-pressed="true">ID</button>
+              <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+            </div>
             <button id="btn-add-top" class="btn btn-secondary hidden" type="button">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                 <polyline points="17 8 12 3 7 8" />
                 <line x1="12" y1="3" x2="12" y2="15" />
               </svg>
-              Tambah HEIC
+              <span data-i18n="addHeicBtn">Tambah HEIC</span>
             </button>
           </div>
         </div>
@@ -179,7 +205,7 @@
             </svg>
             <span id="alert-text"></span>
           </div>
-          <button id="btn-close-alert" class="icon-btn" type="button" aria-label="Tutup pesan">
+          <button id="btn-close-alert" class="icon-btn" type="button" aria-label="Close alert">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="18" y1="6" x2="6" y2="18" />
               <line x1="6" y1="6" x2="18" y2="18" />
@@ -189,7 +215,7 @@
 
         <!-- Empty State / Hero Dropzone -->
         <section id="dropzone-section" class="dropzone-section">
-          <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Pilih atau letakkan file HEIC di sini">
+          <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Select or drop HEIC files">
             <div class="dropzone-icon" aria-hidden="true">
               <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="3" y="4" width="18" height="16" rx="2.5" />
@@ -199,33 +225,32 @@
                 <path d="m9.5 9.5 2.5-2.5 2.5 2.5" />
               </svg>
             </div>
-            <h1 class="dropzone-title">Konversi HEIC to JPG Online Gratis</h1>
-            <p class="dropzone-desc">
+            <h1 class="dropzone-title" data-i18n="dropzoneTitle">Konversi HEIC to JPG Online Gratis</h1>
+            <p class="dropzone-desc" data-i18n-html="dropzoneDesc">
               Ubah satu atau banyak foto <strong>.heic / .heif</strong> iPhone menjadi gambar <strong>.jpg</strong> yang kompatibel di semua perangkat—100% lokal di browser, bisa unduh satuan atau arsip ZIP.
             </p>
             <div class="dropzone-cta">
-              <button id="btn-pick-file" class="btn btn-primary btn-lg" type="button">
+              <button id="btn-pick-file" class="btn btn-primary btn-lg" type="button" data-i18n="pickFileBtn">
                 Pilih File HEIC
               </button>
             </div>
             <div class="feature-chips">
-              <span class="chip">Tanpa Upload ke Server</span>
-              <span class="chip">Konversi Batch Banyak Foto</span>
-              <span class="chip">Atur Kualitas &amp; Ukuran</span>
-              <span class="chip">Export Satuan atau ZIP</span>
+              <span class="chip" data-i18n="chipLocal">Tanpa Upload ke Server</span>
+              <span class="chip" data-i18n="chipBatch">Konversi Batch Banyak Foto</span>
+              <span class="chip" data-i18n="chipControls">Atur Kualitas &amp; Ukuran</span>
+              <span class="chip" data-i18n="chipZip">Export Satuan atau ZIP</span>
             </div>
           </div>
         </section>
 
         <!-- Active Workspace -->
         <section id="workspace" class="workspace hidden">
-          <!-- Batch Summary & Actions -->
           <div class="doc-bar card">
             <div class="doc-meta">
               <div class="doc-icon" aria-hidden="true">HEIC</div>
               <div class="doc-info">
                 <h2 id="batch-title" class="doc-name">0 file HEIC</h2>
-                <p id="batch-stats" class="doc-stats mono">Menunggu file...</p>
+                <p id="batch-stats" class="doc-stats mono">...</p>
               </div>
             </div>
 
@@ -235,7 +260,7 @@
                   <line x1="12" y1="5" x2="12" y2="19" />
                   <line x1="5" y1="12" x2="19" y2="12" />
                 </svg>
-                Tambah Foto
+                <span data-i18n="addPhotosBtn">Tambah Foto</span>
               </button>
               <button id="btn-download-zip" class="btn btn-primary" type="button" disabled>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -248,68 +273,61 @@
             </div>
           </div>
 
-          <!-- Conversion & Selection Controls -->
           <div class="controls-panel card">
             <div class="controls-grid">
-              <!-- Max Dimension Selector -->
               <div class="control-group">
-                <label class="control-label">Ukuran Output (Sisi Terpanjang)</label>
-                <div class="segmented" role="group" aria-label="Pilih ukuran output">
-                  <button type="button" class="seg-btn active" data-max-dim="0" title="Resolusi Asli (100%)">Asli</button>
-                  <button type="button" class="seg-btn" data-max-dim="2048" title="Maksimal 2048 px">2048px</button>
-                  <button type="button" class="seg-btn" data-max-dim="1600" title="Maksimal 1600 px">1600px</button>
-                  <button type="button" class="seg-btn" data-max-dim="1080" title="Maksimal 1080 px">1080px</button>
+                <label class="control-label" data-i18n="sizeLabel">Ukuran Output (Sisi Terpanjang)</label>
+                <div class="segmented" role="group" aria-label="Output size">
+                  <button type="button" class="seg-btn active" data-max-dim="0" data-i18n="sizeOriginal">Asli</button>
+                  <button type="button" class="seg-btn" data-max-dim="2048">2048px</button>
+                  <button type="button" class="seg-btn" data-max-dim="1600">1600px</button>
+                  <button type="button" class="seg-btn" data-max-dim="1080">1080px</button>
                 </div>
               </div>
 
-              <!-- Quality Slider -->
               <div class="control-group">
                 <div class="control-label-row">
-                  <label for="quality-range" class="control-label">Kualitas JPG</label>
+                  <label for="quality-range" class="control-label" data-i18n="qualityLabel">Kualitas JPG</label>
                   <span id="quality-value" class="mono value-badge">92%</span>
                 </div>
                 <input id="quality-range" type="range" min="50" max="100" step="2" value="92" class="range-input" />
               </div>
 
-              <!-- Optional Filename Prefix -->
               <div class="control-group">
-                <label for="prefix-input" class="control-label">Awalan Nama File (Opsional)</label>
-                <input id="prefix-input" type="text" class="text-input" placeholder="Opsional, misal: liburan" />
+                <label for="prefix-input" class="control-label" data-i18n="prefixLabel">Awalan Nama File (Opsional)</label>
+                <input id="prefix-input" type="text" class="text-input" data-i18n-placeholder="prefixPlaceholder" placeholder="Opsional, misal: liburan" />
                 <p id="filename-preview" class="control-hint mono">IMG_1024.jpg</p>
               </div>
 
-              <!-- Quick Selection -->
               <div class="control-group">
-                <label class="control-label">Pilihan Foto untuk ZIP</label>
+                <label class="control-label" data-i18n="selectionLabel">Pilihan Foto untuk ZIP</label>
                 <div class="selection-box">
                   <span id="selection-count" class="selection-count mono">0 / 0 terpilih</span>
                   <div class="quick-select-row">
-                    <button id="btn-select-all" class="link-btn" type="button">Semua</button>
+                    <button id="btn-select-all" class="link-btn" type="button" data-i18n="selectAllBtn">Semua</button>
                     <span aria-hidden="true">•</span>
-                    <button id="btn-select-none" class="link-btn" type="button">Batal</button>
+                    <button id="btn-select-none" class="link-btn" type="button" data-i18n="selectNoneBtn">Batal</button>
                     <span aria-hidden="true">•</span>
-                    <button id="btn-clear-all" class="link-btn link-danger" type="button">Hapus Daftar</button>
+                    <button id="btn-clear-all" class="link-btn link-danger" type="button" data-i18n="clearAllBtn">Hapus Daftar</button>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- Re-render Banner when Resize/Quality changed -->
             <div id="rerender-bar" class="rerender-bar hidden">
-              <span>Pengaturan ukuran atau kualitas JPG diubah.</span>
-              <button id="btn-rerender" class="btn btn-accent btn-sm" type="button">
+              <span data-i18n="rerenderMsg">Pengaturan ukuran atau kualitas JPG diubah.</span>
+              <button id="btn-rerender" class="btn btn-accent btn-sm" type="button" data-i18n="rerenderBtn">
                 Proses Ulang JPG
               </button>
             </div>
           </div>
 
-          <!-- Progress Bar -->
           <div id="progress-card" class="progress-card card hidden">
             <div class="progress-header">
-              <span id="progress-label" class="progress-label">Mengonversi foto...</span>
+              <span id="progress-label" class="progress-label">...</span>
               <div class="progress-right">
                 <span id="progress-percent" class="mono progress-percent">0%</span>
-                <button id="btn-cancel-convert" class="btn btn-danger-ghost btn-sm" type="button">Batalkan</button>
+                <button id="btn-cancel-convert" class="btn btn-danger-ghost btn-sm" type="button" data-i18n="cancelBtn">Batalkan</button>
               </div>
             </div>
             <div class="progress-track">
@@ -317,18 +335,16 @@
             </div>
           </div>
 
-          <!-- Output Images Grid -->
           <div id="images-grid" class="pages-grid" aria-live="polite"></div>
 
-          <!-- Next Batch / Finish Bar -->
           <div id="finish-card" class="finish-card card hidden">
             <div class="finish-info">
-              <h3 class="finish-title">Ingin konversi foto lainnya?</h3>
-              <p class="finish-desc">Anda bisa menambahkan file HEIC lain ke daftar ini atau memulai batch baru dari awal.</p>
+              <h3 class="finish-title" data-i18n="finishTitle">Ingin konversi foto lainnya?</h3>
+              <p class="finish-desc" data-i18n="finishDesc">Anda bisa menambahkan file HEIC lain ke daftar ini atau memulai batch baru dari awal.</p>
             </div>
             <div class="finish-actions">
-              <button id="btn-reset-workspace" class="btn btn-secondary" type="button">Mulai Batch Baru</button>
-              <button id="btn-add-bottom" class="btn btn-primary" type="button">Tambah File HEIC</button>
+              <button id="btn-reset-workspace" class="btn btn-secondary" type="button" data-i18n="resetBatchBtn">Mulai Batch Baru</button>
+              <button id="btn-add-bottom" class="btn btn-primary" type="button" data-i18n="addMoreBtn">Tambah File HEIC</button>
             </div>
           </div>
         </section>
@@ -336,81 +352,81 @@
         <!-- On-Page SEO Guide & FAQ -->
         <section class="seo-section" aria-labelledby="seo-guide-title">
           <div class="seo-block card">
-            <h2 id="seo-guide-title" class="seo-heading">Cara Mengubah File HEIC ke JPG dalam 3 Langkah</h2>
-            <p class="seo-lead">
+            <h2 id="seo-guide-title" class="seo-heading" data-i18n="seoGuideTitle">Cara Mengubah File HEIC ke JPG dalam 3 Langkah</h2>
+            <p class="seo-lead" data-i18n-html="seoGuideLead">
               Butuh membuka foto iPhone berformat <strong>HEIC</strong> atau <strong>HEIF</strong> di Windows, Android, maupun formulir upload web? Gunakan konverter <strong>HEIC to JPG</strong> ini tanpa instal aplikasi tambahan.
             </p>
             <ol class="steps-grid">
               <li class="step-item">
                 <span class="step-num" aria-hidden="true">1</span>
-                <h3 class="step-title">Pilih atau Tarik File HEIC</h3>
-                <p class="step-desc">Klik <strong>Pilih File HEIC</strong> atau seret satu hingga puluhan foto <code>.heic</code> / <code>.heif</code> ke area unggah.</p>
+                <h3 class="step-title" data-i18n="step1Title">Pilih atau Tarik File HEIC</h3>
+                <p class="step-desc" data-i18n-html="step1Desc">Klik <strong>Pilih File HEIC</strong> atau seret satu hingga puluhan foto <code>.heic</code> / <code>.heif</code> ke area unggah.</p>
               </li>
               <li class="step-item">
                 <span class="step-num" aria-hidden="true">2</span>
-                <h3 class="step-title">Atur Ukuran &amp; Kualitas JPG</h3>
-                <p class="step-desc">Pertahankan resolusi <strong>Asli</strong> atau perkecil ke <code>2048px</code>/<code>1080px</code> dengan kualitas JPG 50%–100%.</p>
+                <h3 class="step-title" data-i18n="step2Title">Atur Ukuran &amp; Kualitas JPG</h3>
+                <p class="step-desc" data-i18n-html="step2Desc">Pertahankan resolusi <strong>Asli</strong> atau perkecil ke <code>2048px</code>/<code>1080px</code> dengan kualitas JPG 50%–100%.</p>
               </li>
               <li class="step-item">
                 <span class="step-num" aria-hidden="true">3</span>
-                <h3 class="step-title">Download JPG atau ZIP</h3>
-                <p class="step-desc">Pratinjau hasil konversi di lightbox, lalu unduh foto satuan sebagai <code>.jpg</code> atau sekaligus dalam <code>.zip</code>.</p>
+                <h3 class="step-title" data-i18n="step3Title">Download JPG atau ZIP</h3>
+                <p class="step-desc" data-i18n-html="step3Desc">Pratinjau hasil konversi di lightbox, lalu unduh foto satuan sebagai <code>.jpg</code> atau sekaligus dalam <code>.zip</code>.</p>
               </li>
             </ol>
           </div>
 
           <div class="seo-block card">
-            <h2 class="seo-heading">Keunggulan Konverter HEIC to JPG Lokal</h2>
+            <h2 class="seo-heading" data-i18n="seoBenefitsTitle">Keunggulan Konverter HEIC to JPG Lokal</h2>
             <div class="benefits-grid">
               <article class="benefit-item">
-                <h3 class="benefit-title">100% Privasi Terjaga</h3>
-                <p class="benefit-desc">Semua proses decode HEIC ke JPG berjalan langsung di browser Anda—tidak ada foto yang dikirim atau disimpan ke server mana pun.</p>
+                <h3 class="benefit-title" data-i18n="benefit1Title">100% Privasi Terjaga</h3>
+                <p class="benefit-desc" data-i18n="benefit1Desc">Semua proses decode HEIC ke JPG berjalan langsung di browser Anda—tidak ada foto yang dikirim atau disimpan ke server mana pun.</p>
               </article>
               <article class="benefit-item">
-                <h3 class="benefit-title">Konversi Batch Banyak Foto</h3>
-                <p class="benefit-desc">Ubah puluhan foto iPhone sekaligus dalam satu antrean dengan indikator progres dan opsi pengemasan arsip ZIP otomatis.</p>
+                <h3 class="benefit-title" data-i18n="benefit2Title">Konversi Batch Banyak Foto</h3>
+                <p class="benefit-desc" data-i18n="benefit2Desc">Ubah puluhan foto iPhone sekaligus dalam satu antrean dengan indikator progres dan opsi pengemasan arsip ZIP otomatis.</p>
               </article>
               <article class="benefit-item">
-                <h3 class="benefit-title">Kontrol Kualitas &amp; Dimensi</h3>
-                <p class="benefit-desc">Sesuaikan tingkat kompresi JPEG dan batas sisi terpanjang agar hasil foto tetap tajam atau lebih hemat ukuran file.</p>
+                <h3 class="benefit-title" data-i18n="benefit3Title">Kontrol Kualitas &amp; Dimensi</h3>
+                <p class="benefit-desc" data-i18n="benefit3Desc">Sesuaikan tingkat kompresi JPEG dan batas sisi terpanjang agar hasil foto tetap tajam atau lebih hemat ukuran file.</p>
               </article>
               <article class="benefit-item">
-                <h3 class="benefit-title">Gratis Tanpa Watermark</h3>
-                <p class="benefit-desc">Gunakan sepuasnya tanpa registrasi, tanpa batas jumlah harian, dan hasil foto JPG bersih tanpa tanda air.</p>
+                <h3 class="benefit-title" data-i18n="benefit4Title">Gratis Tanpa Watermark</h3>
+                <p class="benefit-desc" data-i18n="benefit4Desc">Gunakan sepuasnya tanpa registrasi, tanpa batas jumlah harian, dan hasil foto JPG bersih tanpa tanda air.</p>
               </article>
             </div>
           </div>
 
           <div class="seo-block card">
-            <h2 class="seo-heading">Pertanyaan Umum (FAQ) Seputar HEIC ke JPG</h2>
+            <h2 class="seo-heading" data-i18n="seoFaqTitle">Pertanyaan Umum (FAQ) Seputar HEIC ke JPG</h2>
             <div class="faq-list">
               <details class="faq-item" open>
-                <summary class="faq-question">Apa itu file HEIC dan kenapa sulit dibuka di beberapa perangkat?</summary>
-                <p class="faq-answer">
+                <summary class="faq-question" data-i18n="faq1Q">Apa itu file HEIC dan kenapa sulit dibuka di beberapa perangkat?</summary>
+                <p class="faq-answer" data-i18n-html="faq1A">
                   <strong>HEIC</strong> (<em>High Efficiency Image Container</em>) adalah format foto standar iPhone dan iPad sejak iOS 11 karena ukurannya lebih hemat. Namun, beberapa versi Windows lama, browser, atau sistem upload web masih belum mendukung HEIC secara bawaan sehingga perlu dikonversi ke <strong>JPG</strong>.
                 </p>
               </details>
               <details class="faq-item">
-                <summary class="faq-question">Bagaimana cara convert HEIC ke JPG secara gratis di sini?</summary>
-                <p class="faq-answer">
+                <summary class="faq-question" data-i18n="faq2Q">Bagaimana cara convert HEIC ke JPG secara gratis di sini?</summary>
+                <p class="faq-answer" data-i18n-html="faq2A">
                   Cukup tarik dan letakkan file <code>.heic</code> atau <code>.heif</code> ke area unggah atau klik <strong>Pilih File HEIC</strong>. Setelah proses konversi selesai otomatis, Anda bisa langsung klik <strong>Download JPG</strong> per foto atau <strong>Download ZIP</strong> untuk semua foto.
                 </p>
               </details>
               <details class="faq-item">
-                <summary class="faq-question">Apakah aman mengonversi foto pribadi HEIC ke JPG di halaman ini?</summary>
-                <p class="faq-answer">
+                <summary class="faq-question" data-i18n="faq3Q">Apakah aman mengonversi foto pribadi HEIC ke JPG di halaman ini?</summary>
+                <p class="faq-answer" data-i18n-html="faq3A">
                   Ya, sangat aman. Seluruh proses dekode HEIC dan pembuatan JPG berjalan 100% lokal di browser perangkat Anda menggunakan WebAssembly. Foto Anda tidak pernah dikirim atau disimpan ke server eksternal.
                 </p>
               </details>
               <details class="faq-item">
-                <summary class="faq-question">Bisakah mengubah banyak file HEIC ke JPG sekaligus (batch)?</summary>
-                <p class="faq-answer">
+                <summary class="faq-question" data-i18n="faq4Q">Bisakah mengubah banyak file HEIC ke JPG sekaligus (batch)?</summary>
+                <p class="faq-answer" data-i18n-html="faq4A">
                   Bisa. Anda dapat memilih atau menjatuhkan banyak foto HEIC/HEIF sekaligus, mengatur kualitas serta ukuran output untuk seluruh daftar, lalu mengunduh hasilnya sekaligus dalam satu file ZIP.
                 </p>
               </details>
               <details class="faq-item">
-                <summary class="faq-question">Apakah kualitas gambar menurun setelah diubah dari HEIC ke JPG?</summary>
-                <p class="faq-answer">
+                <summary class="faq-question" data-i18n="faq5Q">Apakah kualitas gambar menurun setelah diubah dari HEIC ke JPG?</summary>
+                <p class="faq-answer" data-i18n-html="faq5A">
                   Anda dapat menjaga ketajaman foto tetap maksimal dengan memilih ukuran <strong>Asli</strong> dan menggeser kualitas JPG hingga 92%–100%. Jika butuh file lebih ringan untuk web atau WhatsApp, tersedia opsi <code>2048px</code>, <code>1600px</code>, hingga <code>1080px</code>.
                 </p>
               </details>
@@ -420,7 +436,7 @@
       </main>
 
       <footer class="app-footer">
-        <p>Semua proses konversi berjalan lokal di browser menggunakan heic-to (libheif) &amp; JSZip — tanpa server penyimpanan.</p>
+        <p data-i18n="footerNote">Semua proses konversi berjalan lokal di browser menggunakan heic-to (libheif) &amp; JSZip — tanpa server penyimpanan.</p>
         <p class="footer-credit">Design by <a href="https://github.com/salmankalista" target="_blank" rel="noopener noreferrer" class="footer-link">Salman Kalista</a></p>
       </footer>
     </div>
@@ -428,7 +444,7 @@
     <!-- Global Drag Overlay -->
     <div id="global-drag-overlay" class="global-drag-overlay hidden" aria-hidden="true">
       <div class="global-drag-box">
-        <p class="global-drag-title">Lepaskan file HEIC untuk ditambahkan ke daftar konversi</p>
+        <p class="global-drag-title" data-i18n="dragOverlayTitle">Lepaskan file HEIC untuk ditambahkan ke daftar konversi</p>
       </div>
     </div>
 
@@ -441,8 +457,8 @@
             <p id="lightbox-meta" class="lightbox-meta mono"></p>
           </div>
           <div class="lightbox-actions">
-            <button id="btn-lightbox-download" class="btn btn-primary btn-sm" type="button">Download JPG</button>
-            <button id="btn-lightbox-close" class="icon-btn" type="button" aria-label="Tutup preview">
+            <button id="btn-lightbox-download" class="btn btn-primary btn-sm" type="button" data-i18n="downloadJpgBtn">Download JPG</button>
+            <button id="btn-lightbox-close" class="icon-btn" type="button" aria-label="Close preview">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <line x1="18" y1="6" x2="6" y2="18" />
                 <line x1="6" y1="6" x2="18" y2="18" />
@@ -451,9 +467,9 @@
           </div>
         </div>
         <div class="lightbox-body">
-          <button id="btn-lightbox-prev" class="lightbox-nav lightbox-prev" type="button" aria-label="Foto sebelumnya">‹</button>
-          <img id="lightbox-img" class="lightbox-img" alt="Preview hasil konversi JPG" />
-          <button id="btn-lightbox-next" class="lightbox-nav lightbox-next" type="button" aria-label="Foto berikutnya">›</button>
+          <button id="btn-lightbox-prev" class="lightbox-nav lightbox-prev" type="button" aria-label="Previous image">‹</button>
+          <img id="lightbox-img" class="lightbox-img" alt="JPG conversion preview" />
+          <button id="btn-lightbox-next" class="lightbox-nav lightbox-next" type="button" aria-label="Next image">›</button>
         </div>
       </div>
     </div>

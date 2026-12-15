@@ -15,6 +15,9 @@ Tidak memerlukan backend, database, atau server storage—semua proses dekode HE
 - **Preview Lightbox & Penamaan Fleksibel**:
   - Klik thumbnail untuk memperbesar preview (*lightbox*) dengan navigasi keyboard (`←`, `→`, `Esc`).
   - Opsional menambahkan awalan nama file (misal `liburan_IMG_1024.jpg`) dengan deduplikasi otomatis saat diarsipkan.
+- **Bilingual Otomatis (`ID` / `EN`) & SEO Ready**:
+  - Otomatis menampilkan Bahasa Indonesia untuk pengunjung dari Indonesia (berdasarkan zona waktu & bahasa browser), dan Bahasa Inggris untuk pengunjung luar Indonesia, disertai tombol pengalih manual `ID | EN`.
+  - Tersedia rute statis `/en/` dengan tag `hreflang`, Open Graph, JSON-LD (`WebApplication` + `FAQPage`), `robots.txt`, dan `sitemap.xml`, serta *lazy-loading* `heic-to` agar muat awal tetap ringan.
 - **Download Satuan atau Sekaligus (ZIP)**:
   - Unduh tiap foto sebagai `.jpg`, atau unduh seluruh foto terpilih dalam satu arsip `.zip`.
 
@@ -53,13 +56,20 @@ Tidak memerlukan backend, database, atau server storage—semua proses dekode HE
 
 ```text
 heic-to-jpg/
-├── index.html          # Struktur antarmuka utama
+├── index.html          # Halaman utama (Bahasa Indonesia + auto-detect i18n)
+├── en/
+│   └── index.html      # Halaman SEO statis versi Bahasa Inggris (/en/)
+├── public/
+│   ├── og-cover.png    # Gambar preview Open Graph (1200×630)
+│   ├── robots.txt
+│   └── sitemap.xml
 ├── package.json        # Dependensi dan skrip npm
-├── vite.config.js      # Konfigurasi Vite (base: './')
+├── vite.config.js      # Konfigurasi Vite multi-page (base: './' + hreflang)
 ├── README.md
 └── src/
     ├── main.js         # Manajemen state UI, event handler, progress, & modal
-    ├── heicEngine.js   # Validasi header HEIC, dekode Web Worker, resize & encode JPG
+    ├── i18n.js         # Kamus ID/EN & deteksi bahasa otomatis
+    ├── heicEngine.js   # Validasi header HEIC, lazy-load heic-to, resize & encode JPG
     ├── zipExporter.js  # Penamaan file aman, download satuan, & pengemasan ZIP (JSZip)
     └── style.css       # Styling responsif aplikasi
 ```
