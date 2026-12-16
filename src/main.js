@@ -30,6 +30,9 @@ const state = {
 const els = {
   fileInput: document.getElementById('file-input'),
   btnAddTop: document.getElementById('btn-add-top'),
+  supportWrap: document.getElementById('support-wrap'),
+  btnSupport: document.getElementById('btn-support'),
+  supportMenu: document.getElementById('support-menu'),
   langButtons: Array.from(document.querySelectorAll('.lang-btn[data-lang]')),
   alertBanner: document.getElementById('alert-banner'),
   alertText: document.getElementById('alert-text'),
@@ -539,6 +542,27 @@ function switchLanguage(lang, persist = true) {
   }
 }
 
+// Support popover toggle
+function setSupportMenuOpen(open) {
+  if (!els.supportMenu || !els.btnSupport) return;
+  els.supportMenu.classList.toggle('hidden', !open);
+  els.btnSupport.setAttribute('aria-expanded', String(open));
+}
+
+if (els.btnSupport && els.supportMenu) {
+  els.btnSupport.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isOpen = !els.supportMenu.classList.contains('hidden');
+    setSupportMenuOpen(!isOpen);
+  });
+
+  document.addEventListener('click', (e) => {
+    if (els.supportWrap && !els.supportWrap.contains(e.target)) {
+      setSupportMenuOpen(false);
+    }
+  });
+}
+
 // Language switcher listeners
 for (const btn of els.langButtons) {
   btn.addEventListener('click', () => {
@@ -728,6 +752,9 @@ els.btnLightboxDownload.addEventListener('click', () => {
 });
 
 window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    setSupportMenuOpen(false);
+  }
   if (els.lightboxModal.classList.contains('hidden')) return;
   if (e.key === 'Escape') {
     closeLightbox();

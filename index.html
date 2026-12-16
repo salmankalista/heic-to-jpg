@@ -163,6 +163,37 @@
               <span class="privacy-dot" aria-hidden="true"></span>
               <span data-i18n="privacyPill">100% Lokal di Browser</span>
             </span>
+            <div id="support-wrap" class="support-wrap">
+              <button
+                id="btn-support"
+                class="support-btn"
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded="false"
+                data-i18n-title="supportTitle"
+                title="Dukung pengembangan alat gratis ini"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+                  <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+                  <line x1="6" y1="2" x2="6" y2="4" />
+                  <line x1="10" y1="2" x2="10" y2="4" />
+                  <line x1="14" y1="2" x2="14" y2="4" />
+                </svg>
+                <span data-i18n="supportBtn">Belikan Kopi / Teh</span>
+              </button>
+              <div id="support-menu" class="support-menu hidden" role="menu">
+                <p class="support-menu-title" data-i18n="supportMenuHeading">Dukung Developer</p>
+                <a href="https://saweria.co/abggtg" target="_blank" rel="noopener noreferrer" class="support-link" role="menuitem">
+                  <span class="support-link-name">Saweria</span>
+                  <span class="support-link-desc" data-i18n="supportSaweriaDesc">QRIS, GoPay, OVO, Dana (IDR)</span>
+                </a>
+                <a href="https://ko-fi.com/abgtg" target="_blank" rel="noopener noreferrer" class="support-link" role="menuitem">
+                  <span class="support-link-name">Ko-fi</span>
+                  <span class="support-link-desc" data-i18n="supportKofiDesc">PayPal, Kartu / Internasional</span>
+                </a>
+              </div>
+            </div>
             <div class="lang-switch" role="group" aria-label="Language">
               <button type="button" class="lang-btn active" data-lang="id" aria-pressed="true">ID</button>
               <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>

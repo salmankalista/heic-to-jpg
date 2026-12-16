@@ -17,6 +17,11 @@ export const MESSAGES = {
     brandSubtitle: 'Konversi foto HEIC/HEIF menjadi JPG secara instan',
     privacyPill: '100% Lokal di Browser',
     privacyTitle: 'Semua foto diproses di browser Anda, tidak diunggah ke server mana pun.',
+    supportBtn: 'Belikan Kopi / Teh',
+    supportTitle: 'Dukung pengembangan alat gratis ini',
+    supportMenuHeading: 'Dukung Developer',
+    supportSaweriaDesc: 'QRIS, GoPay, OVO, Dana (IDR)',
+    supportKofiDesc: 'PayPal, Kartu / Internasional',
     addHeicBtn: 'Tambah HEIC',
     dropzoneTitle: 'Konversi HEIC to JPG Online Gratis',
     dropzoneDesc:
@@ -118,6 +123,11 @@ export const MESSAGES = {
     brandSubtitle: 'Convert HEIC/HEIF photos to JPG instantly',
     privacyPill: '100% Local in Browser',
     privacyTitle: 'All photos are processed locally on your device—nothing is uploaded to any server.',
+    supportBtn: 'Buy Me a Coffee / Tea',
+    supportTitle: 'Support the development of this free tool',
+    supportMenuHeading: 'Support the Creator',
+    supportSaweriaDesc: 'QRIS, GoPay, OVO, Dana (IDR)',
+    supportKofiDesc: 'PayPal, Card / International',
     addHeicBtn: 'Add HEIC',
     dropzoneTitle: 'Free Online HEIC to JPG Converter',
     dropzoneDesc:
